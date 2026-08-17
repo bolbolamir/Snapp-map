@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="رزرو سفر صوتی اسنپ با Zoip و نقشه زنده" />
+    <title>اسنپ گفتگو — Zoip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.css" />
+    <link rel="stylesheet" href="/static/styles.css?v=6.2" />
+    <script src="https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.js" defer></script>
+    <script src="/static/app.js?v=6.2" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="map-stack">
+        <section class="map-panel" aria-label="نقشه زنده سفر">
+          <div id="map" class="map"></div>
+          <div class="map-topbar">
+            <span class="live-badge"><i></i> نقشه زنده</span>
+            <span id="cityBadge" class="city-badge">نمای ایران</span>
+          </div>
+          <section id="mapNotice" class="map-notice" hidden>
+            <strong>کلید نمایش نقشه نشان لازم است</strong>
+            <p id="mapNoticeText">یک کلید معتبر Web SDK وارد کنید.</p>
+            <form id="mapKeyForm" class="map-key-form">
+              <input id="mapKeyInput" dir="ltr" autocomplete="off" placeholder="web.xxxxxxxxx" aria-label="کلید Web SDK نشان" />
+              <button type="submit">نمایش نقشه</button>
+            </form>
+            <small>این کلید عمومی مرورگر است و بهتر است دامنهٔ مجاز داشته باشد.</small>
+          </section>
+          <section id="mapEmpty" class="map-empty">
+            <span class="map-empty-icon">⌖</span>
+            <strong>نقشه آمادهٔ دریافت آدرس است</strong>
+            <small>گزینه‌ها و نقطه‌های نهایی هم‌زمان با مکالمه نمایش داده می‌شوند.</small>
+          </section>
+        </section>
+
+        <section class="trip-panel" aria-label="جزئیات سفر">
+          <header class="brand-card">
+            <span class="brand-mark">S</span>
+            <div><strong>اسنپ گفتگو</strong><small>صدای Zoip · نقشه مستقل v6</small></div>
+          </header>
+          <section class="route-card">
+            <header class="route-head">
+              <div><small>خلاصه سفر</small><h2>مسیر انتخاب‌شده</h2></div>
+              <span id="routeState" class="route-state">در انتظار مبدأ</span>
+            </header>
+            <div class="route-path">
+              <article class="address-row">
+                <span class="route-dot source"></span>
+                <div><small>مبدأ</small><p id="sourceLabel">در گفتگو مشخص می‌شود</p><code id="sourceCoords"></code></div>
+              </article>
+              <div class="route-connector"></div>
+              <article class="address-row">
+                <span class="route-dot destination"></span>
+                <div><small>مقصد</small><p id="destinationLabel">هنوز انتخاب نشده</p><code id="destinationCoords"></code></div>
+              </article>
+            </div>
+            <section id="candidatePanel" class="candidate-panel" hidden>
+              <header><strong id="candidateTitle">گزینه‌های روی نقشه</strong><small>انتخاب را با صدا اعلام کنید</small></header>
+              <div id="candidateList" class="candidate-list"></div>
+            </section>
+            <section id="finalCard" class="final-card" hidden>
+              <span id="finalIcon">✓</span>
+              <div><strong id="finalTitle"></strong><p id="finalText"></p></div>
+            </section>
+          </section>
+        </section>
+      </section>
+
+      <section class="conversation-panel">
+        <header class="conversation-head">
+          <div><span class="eyebrow">دستیار صوتی ثبت سفر</span><h1>سفرتان را گفتگو کنید</h1></div>
+          <span class="zoip-badge">ZOIP</span>
+        </header>
+
+        <nav class="steps-panel" aria-label="مراحل ثبت سفر">
+          <ol id="rideSteps">
+            <li data-step="city" class="active"><b>۱</b><span>شهر</span></li>
+            <li data-step="source"><b>۲</b><span>مبدأ</span></li>
+            <li data-step="destination"><b>۳</b><span>مقصد</span></li>
+            <li data-step="route"><b>۴</b><span>تأیید مسیر</span></li>
+            <li data-step="done"><b>۵</b><span>نتیجه</span></li>
+          </ol>
+          <div class="current-step"><span>مرحله فعلی</span><strong id="currentStep">شروع تماس</strong></div>
+        </nav>
+
+        <section class="voice-panel" aria-label="تماس صوتی Zoip">
+          <div class="voice-status" role="status" aria-live="polite">
+            <span id="voicePulse" class="voice-pulse" data-state="idle"></span>
+            <div><strong id="voiceStatus">آمادهٔ شروع تماس</strong><small id="voiceHint">Zoip مکالمه را مدیریت می‌کند و v6 نقشه را به‌روز نگه می‌دارد.</small></div>
+          </div>
+          <div class="voice-actions">
+            <button id="startCall" class="primary-button" type="button">شروع مکالمه صوتی</button>
+            <button id="muteCall" type="button" hidden>قطع میکروفن</button>
+            <button id="endCall" class="danger-button" type="button" hidden>پایان تماس</button>
+          </div>
+          <div id="micMeter" class="mic-meter" hidden>
+            <span>میکروفن</span><i><b id="micLevel"></b></i><code id="packetCount">۰ بسته</code>
+          </div>
+        </section>
+
+        <section id="messages" class="messages" aria-live="polite" aria-label="رونوشت مکالمه">
+          <div class="day-chip">گفتگوی جدید</div>
+          <article class="message assistant">
+            <span class="avatar">S</span>
+            <div class="bubble"><p>برای ثبت سفر، تماس صوتی را شروع کنید. انتخاب‌های نقشه و مسیر نهایی همین‌جا نمایش داده می‌شوند.</p></div>
+          </article>
+        </section>
+
+        <section class="tool-strip">
+          <span id="toolDot"></span>
+          <div><small>ارتباط ابزار نقشه</small><strong id="toolStatus">منتظر شروع تماس</strong></div>
+          <code id="sessionCode"></code>
+        </section>
+        <footer>مختصات فقط روی نقشه نمایش داده می‌شوند و برای مسافر خوانده نمی‌شوند.</footer>
+      </section>
+    </main>
+  </body>
+</html>
